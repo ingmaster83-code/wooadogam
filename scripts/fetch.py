@@ -48,11 +48,12 @@ def load(path, default):
 # 상세를 받았는지 판별하는 필드(목록에는 없는 것)
 DETAIL = {"plant": ("shpe", "dstrb", "rrngType", "grwEvrntDesc", "engNm", "useMthdDesc", "orplcNm"),
           "fungi": ("shpe", "grwEvrntDesc", "fngsPrpseTpcdNm"),
-          "insect": ("ordKorNm", "gnrlDsrct")}
+          "insect": ("ordKorNm", "gnrlDsrct"),
+          "bird": ("gnrlSpftrCont", "eclgDpftrCont", "anmlOrdKorNm")}
 
-def with_details(kind, svc, listop, infoop, idkey, reqkey):
+def with_details(kind, svc, listop, infoop, idkey, reqkey, **listkw):
     out = ROOT / "data" / (kind + ".json.gz")
-    lst = listing("1400119/%s/%s" % (svc, listop), reqSearchWrd="", st=1)
+    lst = listing("1400119/%s/%s" % (svc, listop), **(listkw or dict(reqSearchWrd="", st=1)))
     done = load(PART / (kind + ".json.gz"), {})
     for r in load(out, []):          # CI에는 part 가 없으므로 저장된 결과에서 이어받는다
         if r.get(idkey) not in done and any(r.get(k) for k in DETAIL[kind]):
@@ -94,6 +95,7 @@ def marine():
 
 if __name__ == "__main__":
     for step in (marine,
+                 lambda: with_details("bird", "BirdService", "birdIlstrSearch", "birdIlstrInfo", "anmlSpecsId", "q1", sw="", st=1),
                  lambda: with_details("fungi", "FungiService", "fngsPilbkSearch", "fngsPilbkInfo", "fngsPilbkNo", "reqFngsPilbkNo"),
                  lambda: with_details("insect", "InsectService", "insectPilbkSearch", "insectPilbkInfo", "insctPilbkNo", "reqInsctPilbkNo"),
                  lambda: with_details("plant", "PlantResource", "plantPilbkSearch", "plantPilbkInfo", "plantPilbkNo", "reqPlantPilbkNo")):

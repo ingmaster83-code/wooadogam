@@ -26,6 +26,9 @@ KINDS = {
                    sec=[("🐞 일반 특징", "gnrlDsrct"), ("🌿 생태", "ecoDsrct"), ("🏞️ 서식", "habitDsrct"), ("📅 나타나는 시기", "emrgcEraDscrt"),
                         ("♂ 수컷", "maleDsrct"), ("♀ 암컷", "femaleDsrct"), ("🥚 알", "eggDsrct"), ("🐛 애벌레", "larvaDsrct"),
                         ("🫘 번데기", "pupaDsrct"), ("❄️ 겨울나기", "winterDsrct"), ("⚠️ 피해", "pestDsrct"), ("📝 참고", "referDsrct")]),
+    "bird": dict(label="새", emoji="🐦", id="anmlSpecsId", name="anmlGnrlNm", sci="anmlScnm", fam="anmlFmlyKorNm", faml="anmlFmlyEngNm",
+                 info=[("강", "anmlClsKorNm"), ("목", "anmlOrdKorNm"), ("속", "anmlGenusEngNm"), ("과 영문명", "anmlFmlyEngNm")],
+                 sec=[("🐦 생김새와 특징", "gnrlSpftrCont"), ("🌿 생태", "eclgDpftrCont")]),
     "marine": dict(label="해양생물", emoji="🐚", id="SpcTxnId", name="CommKorNm", sci="SpcScitfNm", fam="FamilyKR", faml="Family",
                    info=[("계", "KingdomKR"), ("문", "PhylumDivisionKR"), ("강", "ClassKR"), ("목", "OrderKR")],
                    sec=[("📌 개요", "ABST"), ("🐚 형태", "FORM"), ("🌊 생태", "ECOL"), ("🏝️ 서식지", "HABI"), ("🗺️ 국내 분포", "NADI"),
@@ -153,7 +156,7 @@ def use_pages():
                  crumbs=[("홈", "/"), ("버섯", "/fungi/"), (label, upath(u))], prio="0.7")
         paged(upath(u), rs, 200, render)
 
-GUIDE = [("도감 자료는 어디서 왔나요?", "식물·버섯·곤충은 산림청 국립수목원의 도감 정보, 해양생물은 국립해양생물자원관의 종 정보를 공공데이터포털을 통해 사용합니다."),
+GUIDE = [("도감 자료는 어디서 왔나요?", "식물·버섯·곤충·새는 산림청 국립수목원의 도감 정보, 해양생물은 국립해양생물자원관의 종 정보를 공공데이터포털을 통해 사용합니다."),
          ("국명과 학명", "국명은 우리나라에서 부르는 표준 이름이고, 학명은 전 세계가 함께 쓰는 라틴어 이름입니다. 같은 이름으로 다르게 불리는 생물이 있어 학명을 함께 확인하는 것이 정확합니다."),
          ("야생 버섯·식물을 먹어도 되나요?", "사진이나 설명만으로 판단하면 안 됩니다. 독버섯과 식용 버섯, 독초와 나물은 겉모습이 비슷한 경우가 많습니다."),
          ("중독이 의심되면", "즉시 119에 신고하거나 가까운 응급실로 가세요. 남은 것과 사진을 가져가면 도움이 됩니다.")]
@@ -165,7 +168,7 @@ def guide():
 
 def home():
     total = sum(len(SP[k]) for k in KINDS)
-    body = ('<div class="hero"><h1>%s 우리나라 생물 도감 %s종</h1><p>식물·버섯·곤충·해양생물의 생김새, 분포, 생태를 찾아보세요.</p></div>' % (EMOJI, num(total))) + \
+    body = ('<div class="hero"><h1>%s 우리나라 생물 도감 %s종</h1><p>식물·버섯·곤충·새·해양생물의 생김새, 분포, 생태를 찾아보세요.</p></div>' % (EMOJI, num(total))) + \
         search_box("생물 이름 검색 (예: 광대버섯, 사슴벌레)") + ad() + '<div class="card-grid">' + \
         "".join('<a class="card" href="/%s/"><b>%s %s</b><span>%s종</span></a>' % (k, c["emoji"], c["label"], num(len(SP[k]))) for k, c in KINDS.items()) + '</div>'
     if USE: body += h2("🍄 식·독 구분별 버섯") + chips([("%s %d종" % (u, len(USE[u])), upath(u)) for u in sorted(USE, key=lambda u: -len(USE[u]))])
@@ -175,7 +178,7 @@ def home():
             step = max(1, len(have) // 14)
             body += h2("%s %s 둘러보기" % (c["emoji"], c["label"])) + chips([(r["_name"], spath(k, r)) for r in have[::step][:14]])
     body += lead("국립수목원과 국립해양생물자원관의 공공데이터를 정리했습니다(%s 수집). 상세 설명은 매일 조금씩 더해집니다." % ASOF) + note()
-    page("/", "우아도감 — 식물·버섯·곤충·해양생물 이름과 특징 검색", "우리나라 식물, 버섯, 곤충, 해양생물 %s종의 이름, 학명, 생김새, 분포를 검색하세요." % num(total), body,
+    page("/", "우아도감 — 식물·버섯·곤충·새·해양생물 이름과 특징 검색", "우리나라 식물, 버섯, 곤충, 새, 해양생물 %s종의 이름, 학명, 생김새, 분포를 검색하세요." % num(total), body,
          faq=[(t, d) for t, d in GUIDE[:2]], prio="1.0", coupang=True)
 
 def main():
@@ -194,7 +197,7 @@ def main():
         index += [[r["_name"], c["label"], spath(k, r)] for r in have]
         index += [[FAMNAME[k][f], "%s 과 · %d종" % (c["label"], len(rs)), fpath(k, f)] for f, rs in FAM[k].items()]
         print(k, "species", len(SP[k]), "pages", len(have), "families", len(FAM[k]), flush=True)
-    static_files(index, h2("📚 출처") + lead("산림청 국립수목원 국가생물종지식정보(식물·버섯·곤충 도감), 국립해양생물자원관 해양생물종정보 — 공공데이터포털에서 %s에 수집했습니다. 곤충·식물의 상세 설명은 하루 호출 한도 때문에 나눠 받아 매일 늘어납니다." % ASOF) +
+    static_files(index, h2("📚 출처") + lead("산림청 국립수목원 국가생물종지식정보(식물·버섯·곤충·조류 도감), 국립해양생물자원관 해양생물종정보 — 공공데이터포털에서 %s에 수집했습니다. 곤충·식물의 상세 설명은 하루 호출 한도 때문에 나눠 받아 매일 늘어납니다." % ASOF) +
                  h2("🧭 정리 방법") + lead("국명이 있는 종만 정리했고, 설명 자료가 있는 종만 개별 페이지를 만들었습니다.") + h2("⚠️ 한계") + lead(DISCLAIMER))
     write_sitemaps()
     print("pages", len(WRITTEN), "elapsed", round(time.time() - t0), "s")
